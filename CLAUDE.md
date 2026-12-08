@@ -15,13 +15,18 @@ device:
 - **Git:** `git@github.com:webOSArchive/preware-modernize-feed`, branch `main`.
 - `ipkgs/` = ipks + `Packages`/`Packages.gz`. `ipkgs/assets/{icons,screenshots}/` are hosted for
   `Source.Icon`/`Screenshots`. `staging/` = held packages, never served.
-- Current size: **78 packages / 103 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
+- Current size: **79 packages / 104 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
   and gates, read `ipkgs/Packages`, not this file.
 - No build system (the old `package.sh`/`IpkgFeedGenerator.jar` tooling is not here). We hand-build
   ipks and hand-maintain the index.
 
 ## Open / TODO
 
+- **`uberkernel-tpce-audiotest` 1.0.0 is temporary** (CE testers only, `Min 3.1.0`/`Max 3.2.9`,
+  `["TouchPad"]`, in no meta). If the fix works it ships via OTA and the stanza + ipk come out of the
+  feed. Before that OTA: if its kernel is byte-identical to the test one (`07cf43b3…`), the OTA must
+  delete `/var/palm/org.webosarchive.kernels.uberkernel-tpce-audiotest/`, or removing the package later
+  restores the old UberKernel over the OTA's. Not yet run from the feed on hardware.
 - **`"Touchpad Go"` spelling.** The 11 nizovn stanzas list only lowercase `"Touchpad Go"`. If a Go's
   real `modelNameAscii` is `"TouchPad Go"`, the whole Qt5/QupZilla/VLC stack is silently invisible on
   it. btgamepad 1.2.0 lists both spellings and installed fine on a real Go, which doesn't say which one
@@ -313,6 +318,11 @@ fixes upstream in `Herrie82/webos-synergy-revival`, `~/Projects/webos-core-apps`
 - Part 1 + meta are hardware-verified on 3.0.5 (clean and previously-broken devices).
 
 **Other packages:**
+- `org.webosarchive.kernels.uberkernel-tpce-audiotest` 1.0.0 (`Type: Kernel`, so updates run prerm
+  first): UberKernel 3.0.5-93 + WM8994 FLL relock patch (grainy audio). Postinst swaps
+  `/boot/uImage-2.6.35-palm-tenderloin` only if its md5 is CE's UberKernel (`f120c02c…`), backing it up
+  to `/var/palm/<id>/`. Prerm restores only if `/boot` still holds the test kernel and the backup checks out.
+  Source: webOS CE Doctor repo, `packages/uberkernel-audiotest/`.
 - `btgamepad`: 1.1.0 (all TouchPads, in roll-up) + 1.2.0 (Go-only, device list lists both spellings;
   postinst jail rewrite gated on `opal|shortloin`; replaces 1.1.0's `/dev/input` bind mount with jailer
   `mknod`). Hardware-verified on a Go. `-go` in the filename is cosmetic.
