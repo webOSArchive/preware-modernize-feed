@@ -335,7 +335,7 @@ fixes upstream in `Herrie82/webos-synergy-revival`, `~/Projects/webos-core-apps`
   by content: if the restored upstart job still preloads the shim, it is the image's, so it keeps the lib,
   udev rule and jail config and swaps the image lib back (only if the live lib is still ours, so an
   OTA's newer copy survives). Otherwise it removes them as before. The control has no Min/Max. Install
-  and remove have not been run on hardware yet. The agent's repo still has the old scripts, so sync ours back.
+  hardware-tested by the user (2026-12-09); the remove path has been checked only in simulation. The agent's repo still has the old scripts, so sync ours back.
 - `com.webosarchive.usbsettings` 1.1.9: OTG/high-power/storage control, self-contained,
   `RestartDevice` (new ls2 registration), `removable:false` (launcher delete skips prerm). Mounts USB
   at `/media/usb` (see rule 10).
