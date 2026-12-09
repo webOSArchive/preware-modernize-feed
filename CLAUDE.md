@@ -15,7 +15,7 @@ device:
 - **Git:** `git@github.com:webOSArchive/preware-modernize-feed`, branch `main`.
 - `ipkgs/` = ipks + `Packages`/`Packages.gz`. `ipkgs/assets/{icons,screenshots}/` are hosted for
   `Source.Icon`/`Screenshots`. `staging/` = held packages, never served.
-- Current size: **79 packages / 104 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
+- Current size: **79 packages / 105 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
   and gates, read `ipkgs/Packages`, not this file.
 - No build system (the old `package.sh`/`IpkgFeedGenerator.jar` tooling is not here). We hand-build
   ipks and hand-maintain the index.
@@ -120,7 +120,7 @@ two-stanza pattern); and a **per-device `loadPackage` simulation** (TouchPad 3.0
 both spellings, Pre3 2.2.4, Veer 2.2.4/2.2.0, Pre2 2.2.4/2.1.0) at **both `ignoreDevices` settings**,
 asserting every visible package's deps (incl. version floors) are visible and resolve. Expected
 asserts: Atlas/media-tls13 deps = tls-updates/browser-tls13 at 3.0.5 and none at 3.1.0; btgamepad
-1.1.0 on TouchPad, 1.2.0 on Go; each Synergy connector's winner is the right stanza in all four
+1.1.0 on TouchPad, 1.2.0 on Go, 1.3.0 on CE 3.1.0/3.2.0; each Synergy connector's winner is the right stanza in all four
 cases; `webos-chat` 1.0.0 everywhere ≤3.0.x and 3.1.0 on CE. Known pre-existing gap: `squid` on Pre2
 2.1.0 with ignoreDevices ON.
 
@@ -326,6 +326,16 @@ fixes upstream in `Herrie82/webos-synergy-revival`, `~/Projects/webos-core-apps`
 - `btgamepad`: 1.1.0 (all TouchPads, in roll-up) + 1.2.0 (Go-only, device list lists both spellings;
   postinst jail rewrite gated on `opal|shortloin`; replaces 1.1.0's `/dev/input` bind mount with jailer
   `mknod`). Hardware-verified on a Go. `-go` in the filename is cosmetic.
+  1.3.0 = CE-only (`Min 3.1.0`/`Max 3.2.0`, `["TouchPad"]`; the fix ships baked into CE 3.2.1). It adds
+  DS4 v2 support (SDP-wrapped descriptor, report-rate throttle). It came from another agent (source:
+  `webos-hardware-tests` branch `btgamepad-1.3.0-ds4v2`, not on this Mac). We rebuilt `control.tar.gz`
+  (`data.tar.gz` is verbatim): board guard, lib installed via temp+`mv` (the live lib is LD_PRELOADed
+  into BluetoothMonitor), and baked-image handling. CE images bake the shim (lib + preload job, no ipkg
+  record). Postinst saves the image's lib to `/var/palm/<id>/libpmbtgamepad.so.image` once. Prerm decides
+  by content: if the restored upstart job still preloads the shim, it is the image's, so it keeps the lib,
+  udev rule and jail config and swaps the image lib back (only if the live lib is still ours, so an
+  OTA's newer copy survives). Otherwise it removes them as before. The control has no Min/Max. Install
+  and remove have not been run on hardware yet. The agent's repo still has the old scripts, so sync ours back.
 - `com.webosarchive.usbsettings` 1.1.9: OTG/high-power/storage control, self-contained,
   `RestartDevice` (new ls2 registration), `removable:false` (launcher delete skips prerm). Mounts USB
   at `/media/usb` (see rule 10).
