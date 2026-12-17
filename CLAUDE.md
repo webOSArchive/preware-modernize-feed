@@ -15,7 +15,7 @@ device:
 - **Git:** `git@github.com:webOSArchive/preware-modernize-feed`, branch `main`.
 - `ipkgs/` = ipks + `Packages`/`Packages.gz`. `ipkgs/assets/{icons,screenshots}/` are hosted for
   `Source.Icon`/`Screenshots`. `staging/` = held packages, never served.
-- Current size: **79 packages / 105 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
+- Current size: **80 packages / 106 stanzas** (`grep -c ^Package: ipkgs/Packages`). For live versions
   and gates, read `ipkgs/Packages`, not this file.
 - No build system (the old `package.sh`/`IpkgFeedGenerator.jar` tooling is not here). We hand-build
   ipks and hand-maintain the index.
@@ -336,6 +336,15 @@ fixes upstream in `Herrie82/webos-synergy-revival`, `~/Projects/webos-core-apps`
   udev rule and jail config and swaps the image lib back (only if the live lib is still ours, so an
   OTA's newer copy survives). Otherwise it removes them as before. The control has no Min/Max. Install
   hardware-tested by the user (2026-12-09); the remove path has been checked only in simulation. The agent's repo still has the old scripts, so sync ours back.
+- `com.binkonomics.openssh` 10.6.2-5 "OpenSSH 10" (`Application`, so upgrades install over with no
+  prerm; the postinst restarts sshd). OpenSSH 10.6p2 built without OpenSSL (ed25519 + post-quantum
+  mldsa44-ed25519 keys only, mlkem768x25519 kex), static zlib, glibc 2.8-safe. Replaces
+  `mobi.optware.openssh` 5.9 in the same place: files symlinked into `/opt`, config `/opt/etc/openssh`,
+  upstart job `/var/palm/event.d/<id>` (opens port 22 on eth0). The control's `Conflicts:` makes ipkg
+  refuse it while optware's is installed, but ipkg doesn't enforce it the other way round; the postinst
+  also refuses (optware installed, or board not `tenderloin|topaz`). Privsep user `nobody`, chroot
+  `/var/empty`, recreated per connection by `sshd-session-wrapper`. Source, build and README:
+  `github.com/incidentist/webos_openssh`.
 - `com.webosarchive.usbsettings` 1.1.9: OTG/high-power/storage control, self-contained,
   `RestartDevice` (new ls2 registration), `removable:false` (launcher delete skips prerm). Mounts USB
   at `/media/usb` (see rule 10).

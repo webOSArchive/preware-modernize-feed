@@ -58,6 +58,9 @@ reboot so the fix takes effect (with WebOS Quick Install, reboot by hand). Remov
   If you already have **Accounts (Community Build)** installed, uninstall it first — it has been
   replaced by the newer Accounts app that comes with this.
 - **QupZilla** and the nizovn **Qt5** stack, **VLC Player**.
+- **OpenSSH 10** (TouchPad) — a modern SSH server with post-quantum keys, replacing the old optware
+  OpenSSH 5.9. Remove that one first, and add an ed25519 or mldsa44-ed25519 public key to
+  `/home/root/.ssh/authorized_keys` before installing (logins are key-only).
 - **USB Settings** (USB host/OTG, high-power devices, USB storage) and **Bluetooth Gamepad Support** —
   both already included in the TouchPad bundle above.
 
